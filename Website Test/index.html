@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rennzeit Analyse - NLS Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏁 NLS Rennzeit Dashboard</h1>
+            <p>Analysieren Sie Rundenzeiten und Sektorzeiten Ihrer Teams</p>
+        </header>
+
+        <!-- Upload Bereich -->
+        <section class="upload-section">
+            <div class="upload-card">
+                <h3>📊 Rundenzeiten CSV</h3>
+                <div class="file-upload">
+                    <input type="file" id="lapTimesFile" accept=".csv" />
+                    <label for="lapTimesFile">
+                        <span class="upload-icon">📁</span>
+                        <span>RENNEN_LAPS.CSV hochladen</span>
+                    </label>
+                    <span class="file-status" id="lapTimesStatus">Keine Datei ausgewählt</span>
+                </div>
+            </div>
+
+            <div class="upload-card">
+                <h3>🎯 Sektorzeiten CSV</h3>
+                <div class="file-upload">
+                    <input type="file" id="sectorTimesFile" accept=".csv" />
+                    <label for="sectorTimesFile">
+                        <span class="upload-icon">📁</span>
+                        <span>RENNEN_SEKTORZEITEN.CSV hochladen</span>
+                    </label>
+                    <span class="file-status" id="sectorTimesStatus">Keine Datei ausgewählt</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Selection Section -->
+        <section class="selection-section">
+            <div class="selection-card">
+                <h3>� Klasse auswählen</h3>
+                <select id="classSelector">
+                    <option value="">Bitte erst CSV-Datei hochladen</option>
+                </select>
+            </div>
+            <div class="selection-card">
+                <h3>🏎️ Team 1 auswählen</h3>
+                <select id="mainTeamSelector" disabled>
+                    <option value="">Erst Klasse auswählen</option>
+                </select>
+            </div>
+            <div class="selection-card">
+                <h3>🏎️ Team 2 auswählen (Optional)</h3>
+                <select id="compareTeamSelector" disabled>
+                    <option value="">Team 2 für Vergleich auswählen...</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-navigation">
+            <button class="tab-button active" data-tab="laptimes">🕒 Rundenzeiten</button>
+            <button class="tab-button" data-tab="sectors">🎯 Sektorzeiten</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="content">
+            <!-- Placeholder wenn kein Team ausgewählt -->
+            <div class="placeholder" id="placeholder">
+                <h3>🏁 Willkommen beim NLS Rennzeit Dashboard</h3>
+                <p>Laden Sie zuerst die CSV-Dateien hoch und wählen Sie dann ein Team aus, um die Daten zu analysieren.</p>
+            </div>
+
+            <!-- Tab Contents -->
+            <div class="tab-content-container" id="tabContentContainer" style="display: none;">
+                
+                <!-- Rundenzeiten Tab -->
+                <div id="laptimes" class="tab-content active">
+                    <!-- Team Header -->
+                    <div class="team-header" id="teamHeader" style="display: none;">
+                        <h2 id="teamName">Team Name</h2>
+                        <span class="team-class" id="teamClass">Klasse</span>
+                    </div>
+
+                    <div class="main-dashboard">
+                <!-- Team Stats -->
+                <div class="team-stats" id="teamStats" style="display: none;">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>🏁 Gefahrene Runden</h3>
+                            <div class="stat-number" id="teamTotalLaps">-</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>⚡ Beste Rundenzeit</h3>
+                            <div class="stat-number" id="teamBestTime">-</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>� Durchschnittszeit</h3>
+                            <div class="stat-number" id="teamAvgTime">-</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>🏎️ Fahrzeug</h3>
+                            <div class="stat-number" id="teamVehicle">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                    <!-- Rundenzeiten Chart -->
+                    <div class="chart-section" id="lapTimesSection">
+                        <h3 id="chartTitle">🕒 Rundenzeiten Verlauf</h3>
+                        <canvas id="lapTimesChart"></canvas>
+                    </div>
+
+                    <!-- Vergleichstabelle -->
+                    <div class="comparison-table-section" id="comparisonTableSection" style="display: none;">
+                        <h3>📊 Rundenvergleich & Intervall-Analyse</h3>
+                        <div class="table-container">
+                            <table id="comparisonTable" class="comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>Runde</th>
+                                        <th>Team 1 Zeit</th>
+                                        <th>Team 2 Zeit</th>
+                                        <th>Differenz</th>
+                                        <th>Intervall</th>
+                                        <th>Gewinn/Verlust</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="comparisonTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                <!-- Team Info -->
+                <div class="team-info-section" id="teamInfoSection" style="display: none;">
+                    <h3>👥 Team Information</h3>
+                    <div class="driver-list" id="driverList"></div>
+                </div>
+
+                    </div>
+
+                    <!-- Team Info -->
+                    <div class="team-info-section" id="teamInfoSection">
+                        <h3>👥 Team Information</h3>
+                        <div class="driver-list" id="driverList"></div>
+                    </div>
+                </div>
+
+                <!-- Sektorzeiten Tab -->
+                <div id="sectors" class="tab-content">
+                    <div class="sector-message" id="sectorMessage">
+                        <h3>🎯 Sektorzeiten Analyse</h3>
+                        <p>Bitte laden Sie die RENNEN_SEKTORZEITEN.CSV Datei hoch, um detaillierte Sektoranalysen zu sehen.</p>
+                    </div>
+
+                    <!-- Sektor Charts -->
+                    <div class="sector-charts" id="sectorCharts" style="display: none;">
+                        <div class="chart-grid">
+                            <div class="chart-section">
+                                <h3>🎯 Sektorzeiten Übersicht</h3>
+                                <canvas id="sectorTimesChart"></canvas>
+                            </div>
+                            <div class="chart-section">
+                                <h3>🚀 Geschwindigkeiten pro Sektor</h3>
+                                <canvas id="sectorSpeedsChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-section">
+                            <h3>📊 Sektorzeiten Verlauf</h3>
+                            <canvas id="sectorProgressChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay hidden">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <p>Daten werden verarbeitet...</p>
+            </div>
+        </div>
+
+        <!-- Error Modal -->
+        <div id="errorModal" class="modal hidden">
+            <div class="modal-content">
+                <h3>❌ Fehler</h3>
+                <p id="errorMessage">Ein Fehler ist aufgetreten.</p>
+                <button onclick="closeErrorModal()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
